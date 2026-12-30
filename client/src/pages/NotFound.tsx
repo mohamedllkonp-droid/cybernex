@@ -1,72 +1,36 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle, Home } from "lucide-react";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
+import { useLanguage } from "@/contexts/LanguageContext";
 
-// Hosting answers this path with HTTP 404 while still serving the app.
 const NOT_FOUND_PATH = "/404";
 
-// Render for unknown routes and for items the server confirmed missing (e.g. `/page/:id`).
-// The redirect is irreversible: never render while loading, on other errors, or before auth resolves.
 export default function NotFound() {
   const [, setLocation] = useLocation();
+  const { locale, direction } = useLanguage();
+  const isArabic = locale === "ar";
 
   useEffect(() => {
     const robots = document.createElement("meta");
     robots.name = "robots";
     robots.content = "noindex";
     document.head.appendChild(robots);
-
-    // Full-page navigation: a client-side route change sends no request, so no 404 status.
+    document.title = isArabic ? "الصفحة غير موجودة | MUHAMMAD AL-FATIH" : "Page not found | MUHAMMAD AL-FATIH";
     if (window.location.pathname.replace(/\/$/, "") !== NOT_FOUND_PATH) {
       window.location.replace(NOT_FOUND_PATH);
     }
-
     return () => robots.remove();
-  }, []);
+  }, [isArabic]);
 
-  const handleGoHome = () => {
-    setLocation("/");
-  };
-
-  return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
-      <Card className="w-full max-w-lg mx-4 shadow-lg border-0 bg-white/80 backdrop-blur-sm">
-        <CardContent className="pt-8 pb-8 text-center">
-          <div className="flex justify-center mb-6">
-            <div className="relative">
-              <div className="absolute inset-0 bg-red-100 rounded-full animate-pulse" />
-              <AlertCircle className="relative h-16 w-16 text-red-500" />
-            </div>
-          </div>
-
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">404</h1>
-
-          <h2 className="text-xl font-semibold text-slate-700 mb-4">
-            Page Not Found
-          </h2>
-
-          <p className="text-slate-600 mb-8 leading-relaxed">
-            Sorry, the page you are looking for doesn't exist.
-            <br />
-            It may have been moved or deleted.
-          </p>
-
-          <div
-            id="not-found-button-group"
-            className="flex flex-col sm:flex-row gap-3 justify-center"
-          >
-            <Button
-              onClick={handleGoHome}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
-            >
-              <Home className="w-4 h-4 mr-2" />
-              Go Home
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+  return <main className="site-shell not-found-page" dir={direction}>
+    <div className="not-found-card">
+      <div className="not-found-mark"><AlertCircle size={28}/></div>
+      <p className="eyebrow"><span className="eyebrow-dot"/>MUHAMMAD AL-FATIH / 404</p>
+      <h1>404</h1>
+      <h2>{isArabic ? "الصفحة غير موجودة" : "Page not found"}</h2>
+      <p>{isArabic ? "الرابط الذي فتحته غير متاح. ارجع إلى الصفحة الرئيسية لمتابعة الاستكشاف." : "The link you opened is unavailable. Return to the home page to continue exploring."}</p>
+      <Button onClick={() => setLocation("/")} className="not-found-button"><Home size={16}/>{isArabic ? "العودة للرئيسية" : "Back to home"}</Button>
     </div>
-  );
+  </main>;
 }
