@@ -3,7 +3,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { Route, Switch } from "wouter";
+import { Route, Router as WouterRouter, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { loginErrorMessage } from "./const";
 import { LanguageProvider } from "./contexts/LanguageContext";
@@ -18,7 +18,7 @@ import Home from "./pages/Home";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
-  return (
+  const routes = (
     <Switch>
       <Route path={"/"} component={Home} />
       <Route path={"/404"} component={NotFound} />
@@ -26,6 +26,9 @@ function Router() {
       <Route component={NotFound} />
     </Switch>
   );
+
+  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+  return base ? <WouterRouter base={base}>{routes}</WouterRouter> : routes;
 }
 
 // NOTE: About Theme
